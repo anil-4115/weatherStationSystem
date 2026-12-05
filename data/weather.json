@@ -1,5 +1,14 @@
 [
   {
+    "id": "edf8c1bb-a1dd-40e7-ba52-3f8921ca1843",
+    "location": "Jodhpur",
+    "condition": "Snowy",
+    "temperature": 45,
+    "humidity": 100,
+    "wind": 123,
+    "recordedAt": "2026-12-05T16:37:32.834Z"
+  },
+  {
     "id": "sample-1",
     "location": "Alandi",
     "temperature": 26,
