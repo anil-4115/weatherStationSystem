@@ -1,5 +1,14 @@
 [
   {
+    "id": "c783b591-288e-4b52-8786-7b696a040701",
+    "location": "Delhi",
+    "condition": "Rainy",
+    "temperature": 25,
+    "humidity": 41,
+    "wind": 123,
+    "recordedAt": "2026-12-05T16:56:13.584Z"
+  },
+  {
     "id": "57f454a5-4a86-45a4-8a50-9cecdbffa89b",
     "location": "Pune",
     "condition": "Sunny",
