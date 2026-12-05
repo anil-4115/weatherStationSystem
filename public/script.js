@@ -62,6 +62,7 @@ function render() {
     metrics.append(card);
   }
 
+  renderVisuals(latest);
   const query = search.value.trim().toLowerCase();
   const visible = records.filter(record =>
     record.location.toLowerCase().includes(query) && (!filter.value || record.condition === filter.value));
@@ -183,3 +184,37 @@ cancel.onclick = reset;
 search.oninput = render;
 filter.onchange = render;
 load();
+
+function renderVisuals(latest) {
+  const chart = document.querySelector('#temperatureChart');
+  const gauges = document.querySelector('#stationGauges');
+  if (!chart || !gauges) return;
+  chart.replaceChildren(); gauges.replaceChildren();
+  const points = latest ? records.filter(r => r.location.toLowerCase() === latest.location.toLowerCase() && Number.isFinite(Number(r.temperature))).slice(0,10).reverse() : [];
+  if (points.length < 2) {
+    chart.append(element('p', 'Add at least two observations for the same location to see a temperature trend.', 'empty'));
+  } else {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 440 170');
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label','Recorded temperature trend for '+latest.location);
+    const values = points.map(r=>Number(r.temperature));
+    const min = Math.min(...values)-2, max = Math.max(...values)+2;
+    const xy = values.map((v,i)=>[42+i*370/(values.length-1), 130-(v-min)/(max-min)*105]);
+    function shape(tag,attrs,text) {const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n;}
+    for(let i=0;i<4;i++){const y=25+i*35;shape('line',{x1:42,y1:y,x2:412,y2:y,class:'chart-grid'});shape('text',{x:0,y:y+4},(max-i*(max-min)/3).toFixed(0)+'°');}
+    shape('polyline',{points:xy.map(p=>p.join(',')).join(' '),class:'chart-line'});
+    xy.forEach(([x,y],i)=>{const c=shape('circle',{cx:x,cy:y,r:4,fill:'#a3f3ff'});const t=document.createElementNS(ns,'title');t.textContent=values[i]+' °C · '+new Date(points[i].recordedAt).toLocaleString();c.append(t);});
+    shape('text',{x:42,y:155},'Earlier');shape('text',{x:412,y:155,'text-anchor':'end'},'Latest');
+    chart.append(svg);
+  }
+  if(!latest){gauges.append(element('p','No readings available.','empty'));return;}
+  for(const [label,value,max,unit] of [['Humidity',latest.humidity,100,'%'],['Wind speed',latest.wind,400,' km/h']]){
+    const row=element('div','','gauge-row'), head=element('div','','gauge-label'), track=element('div','','gauge-track'), fill=element('div','','gauge-fill');
+    head.append(element('span',label),element('strong',value+unit));
+    fill.style.width=Math.max(0,Math.min(100,Number(value)/max*100))+'%';
+    track.append(fill);row.append(head,track);gauges.append(row);
+  }
+  gauges.append(element('p','Latest recorded observation · '+latest.location,'chart-caption'));
+}
