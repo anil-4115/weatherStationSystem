@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const { StorageError } = require('./services/storageService');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -16,6 +17,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found' }));
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
+  if (err instanceof StorageError) {
+    return res.status(err.status).json({ success: false, message: err.message });
+  }
   const status = err.status >= 400 && err.status < 500 ? err.status : 500;
   const message = {
     400: 'Invalid request body or URL',

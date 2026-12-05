@@ -6,6 +6,21 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
+    buildFilter:
+      ignoredPaths:
+        - data/weather.json
     envVars:
       - key: NODE_VERSION
         value: 24.16.0
+      - key: STORAGE_MODE
+        value: github
+      - key: GITHUB_OWNER
+        value: anil-4115
+      - key: GITHUB_REPO
+        value: weatherStationSystem
+      - key: GITHUB_BRANCH
+        value: main
+      - key: GITHUB_FILE_PATH
+        value: data/weather.json
+      - key: GITHUB_TOKEN
+        sync: false
