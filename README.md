@@ -1,14 +1,168 @@
-# WeatherStation
-Manual weather observation management using Node.js, Express and vanilla HTML/CSS/JS. Sample data is illustrative, not live weather.
+# ☀️ WeatherStation — Weather Monitoring & Recording System
+
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-000000?logo=express&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Render](https://img.shields.io/badge/Deployed_on-Render-46E3B7)
+
+A responsive full-stack application for **creating, viewing, searching, editing and deleting weather observations**, using a Node.js and Express.js REST API with configurable JSON storage.
+
+**[🌐 Live application](https://weatherstationsystem.onrender.com)** · **[💻 GitHub repository](https://github.com/anil-4115/weatherStationSystem)** · **[🩺 Health check](https://weatherstationsystem.onrender.com/api/health)**
+
+> **Data note:** Observations are manually entered or illustrative sample readings. This application does not fetch live weather or forecast data.
+
+## Features
+
+- **Weather dashboard:** total observations and most recent location, temperature (°C), humidity (%), wind speed (km/h) and condition.
+- **Full CRUD:** add, view, edit and delete weather observations.
+- **Search and filter:** search by location, filter by weather condition, or combine both.
+- **Responsive UI:** desktop/mobile layout, weather icons, loading and empty states, informative notifications and delete confirmation.
+- **Express REST API:** structured JSON responses, input validation and useful HTTP status codes.
+- **Middleware:** request logging, JSON/URL-encoded body parsing, static-file serving and centralized error handling.
+- **Configurable storage:** local JSON with atomic file replacement or GitHub Contents API-backed JSON with SHA conflict retries.
+- **Render hosting:** production start script, health endpoint, Blueprint configuration and build filters.
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Frontend | HTML5, CSS3, vanilla JavaScript, Fetch API |
+| Backend | Node.js, Express.js |
+| Storage | Local JSON / GitHub repository JSON using GitHub REST API |
+| Version control | Git, GitHub |
+| Hosting | Render |
+| API testing | HTTP checks and Postman |
+
+## Application architecture
+
+```mermaid
+flowchart TD
+    U[User browser] -->|Fetch / HTTP| E[Express server]
+    E --> M[Logging, parsing and static middleware]
+    M --> R[Weather routes]
+    R --> V[Server-side validation for POST and PUT]
+    R --> S[Storage service]
+    S --> L[Local data/weather.json]
+    S --> G[GitHub Contents API]
+    G --> J[Repository data/weather.json]
+    R -->|JSON response| U
+    E -->|HTML / CSS / JS| U
+```
+
+A single Express process serves both the frontend and backend. The browser sends requests to the `/api/weather` endpoints. The storage service selects local or GitHub storage according to `STORAGE_MODE`.
+
+## Repository structure
+
+```text
+weatherStationSystem/
+├── data/
+│   └── weather.json
+├── middleware/
+│   ├── logger.js
+│   └── validation.js
+├── public/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+├── routes/
+│   └── weatherRoutes.js
+├── services/
+│   └── storageService.js
+├── server.js
+├── package.json
+├── package-lock.json
+├── render.yaml
+├── .env.example
+├── .gitignore
+└── README.md
+```
 
 ## Run locally
-Install Node.js 18 or newer. Open this folder in VS Code, then run `npm install` and `npm start`. Open http://localhost:3000. Use Ctrl+C to stop. Optional development command: `npm run dev`.
 
-## Storage
+**Requirements:** Node.js 18+ and npm (a supported LTS release is recommended).
 
-`STORAGE_MODE=local` is the default. It reads and writes `data/weather.json`. Set `WEATHER_DATA_FILE` to use a separate local file for testing.
+```bash
+git clone https://github.com/anil-4115/weatherStationSystem.git
+cd weatherStationSystem
+npm ci
+npm start
+```
 
-To enable GitHub storage, copy `.env.example` to `.env` or set these variables in the server environment:
+Then open **http://localhost:3000**. Use `Ctrl+C` to stop the server.
+
+For development with Node.js file watching:
+
+```bash
+npm run dev
+```
+
+By default, the app uses `STORAGE_MODE=local` and reads/writes `data/weather.json`. You can set `WEATHER_DATA_FILE` to another local path when testing.
+
+## API reference
+
+Local base URL: `http://localhost:3000`  
+Production base URL: `https://weatherstationsystem.onrender.com`
+
+| Method | Endpoint | Purpose | Success |
+| --- | --- | --- | --- |
+| GET | `/` | Serve dashboard | 200 |
+| GET | `/api/health` | Check server availability | 200 |
+| GET | `/api/weather` | List observations | 200 |
+| GET | `/api/weather?search=Pune` | Search locations | 200 |
+| GET | `/api/weather?condition=Cloudy` | Filter conditions | 200 |
+| GET | `/api/weather?search=Pune&condition=Cloudy` | Combined filtering | 200 |
+| GET | `/api/weather/:id` | Get a single observation | 200 |
+| POST | `/api/weather` | Create an observation | 201 |
+| PUT | `/api/weather/:id` | Update an observation | 200 |
+| DELETE | `/api/weather/:id` | Delete an observation | 200 |
+
+### Example create/update request
+
+`POST /api/weather` or `PUT /api/weather/:id`, header `Content-Type: application/json`:
+
+```json
+{
+  "location": "Pune",
+  "temperature": 26,
+  "humidity": 55,
+  "wind": 12,
+  "condition": "Sunny"
+}
+```
+
+New records receive a generated UUID and timestamp. Use the returned record ID for edit/delete requests.
+
+### Validation and error handling
+
+- **Location:** nonempty text, up to 100 characters.
+- **Temperature:** numeric, −90 to 60 °C.
+- **Humidity:** numeric, 0–100%.
+- **Wind speed:** numeric, 0–400 km/h.
+- **Condition:** one of `Sunny`, `Cloudy`, `Rainy`, `Stormy`, `Foggy`, `Snowy`.
+- **Record IDs:** sample IDs or UUID-format IDs.
+- **Errors:** 400 for validation/malformed input, 404 for missing records/routes, 413 for oversized request bodies, and service errors when storage fails.
+
+Example validation response:
+
+```json
+{
+  "success": false,
+  "message": "Humidity must be a number between 0 and 100",
+  "errors": ["Humidity must be a number between 0 and 100"]
+}
+```
+
+## Storage configuration
+
+### Option A: Local JSON (default)
+
+`STORAGE_MODE=local` uses `data/weather.json`. A unique temporary file followed by rename reduces partial-write risk. Local data survives an ordinary local server restart, but **the filesystem on Render's free service is ephemeral**.
+
+### Option B: GitHub-backed JSON
+
+GitHub mode is implemented in `services/storageService.js`. It uses the GitHub Repository Contents API to read the file and update its contents using the current blob SHA. Mutations are queued within the running process and SHA conflicts are retried up to three attempts.
+
+Copy `.env.example` to `.env` for local configuration (the file is ignored by Git), or set environment variables on Render:
 
 | Variable | Value |
 | --- | --- |
@@ -17,31 +171,64 @@ To enable GitHub storage, copy `.env.example` to `.env` or set these variables i
 | `GITHUB_REPO` | `weatherStationSystem` |
 | `GITHUB_BRANCH` | `main` |
 | `GITHUB_FILE_PATH` | `data/weather.json` |
-| `GITHUB_TOKEN` | Fine-grained personal access token scoped to this repository, with **Contents: Read and write** |
+| `GITHUB_TOKEN` | **Secret token**, fine-grained with repository Contents read/write access |
 
-Keep the token in the server environment. With Node.js 24, use `node --env-file=.env server.js` to load the ignored local file. When the variables are already set in the process environment, use `npm start`.
+Example for Node.js 24 when using a local `.env` file:
 
-GitHub mode uses the configured branch as its source of truth. Each write commits the JSON file using its current SHA. The branch must permit those commits. Use a separate branch for test writes. If a write loses its connection, refresh the list before resubmitting because GitHub may have accepted the commit.
+```bash
+node --env-file=.env server.js
+```
 
-## API
-Base URL: http://localhost:3000
-- GET /api/health — 200 server status
-- GET /api/weather — 200 list; optional ?search=Jammu&condition=Cloudy
-- GET /api/weather/sample-2 — 200 single record
-- POST /api/weather — 201 create; Body > raw > JSON: {"location":"Mumbai","temperature":29,"humidity":70,"wind":15,"condition":"Cloudy"}
-- PUT /api/weather/:id — 200 update; use returned ID and full JSON body above
-- DELETE /api/weather/:id — 200 delete
-- POST with humidity 150 — 400 validation error
-- GET /api/weather/sample-999 — 404 record not found
-- GET /unknown — 404 route not found
-- POST with malformed JSON — 400 invalid body
+> **Security:** Keep `GITHUB_TOKEN` only in server-side environment settings. Never commit the token, put it into frontend JavaScript, or share it publicly. The repository is public, so weather records and their history are visible to others. Do not store sensitive information.
 
-## Assignment mapping
-server.js configures Express, JSON and URL-encoded body parsing, static serving, health route, 404 and centralized error middleware. middleware/logger.js logs method, URL and response status. middleware/validation.js validates all form fields on the server. routes/weatherRoutes.js implements REST CRUD and local JSON storage. public/script.js submits the form using fetch and safely displays responses using textContent. The dashboard summarizes the most recently added record.
+GitHub storage is intended for a small-scale demo, not a high-traffic production database. GitHub API requests, token expiry and write conflicts can affect availability. If a write times out, refresh before retrying because the commit may already have succeeded. Anyone with access to the unauthenticated application can submit, modify or delete observations.
 
-## Deployment
-In Render, select **New > Blueprint** and connect the repository and branch containing `render.yaml`. Set `GITHUB_TOKEN` in the Render dashboard. The Blueprint sets the other storage variables, uses `npm ci` and `npm start`, and checks `/api/health`. For an existing service managed manually, copy the same variables and add `data/weather.json` under **Build Filters > Ignored Paths**.
+## Deployment on Render
 
-The build filter skips automatic redeploys for commits that change only the weather JSON file. After a restart, `GET /api/weather` reads the latest records from the configured GitHub branch. Verify that endpoint after configuring the service, since `/api/health` checks that the server is running.
+**Deployed URL:** **https://weatherstationsystem.onrender.com**
 
-The app has no sign-in. Anyone who can reach it can modify observations, and GitHub retains their changes in commit history. Restrict access to the intended demo audience and use non-sensitive sample data.
+The repository includes `render.yaml` for a Render Blueprint with:
+
+| Setting | Value |
+| --- | --- |
+| Service | Node.js Web Service |
+| Plan | Free |
+| Build command | `npm ci` |
+| Start command | `npm start` |
+| Health check path | `/api/health` |
+| Node version | `24.16.0` |
+| Storage mode | `github` (as configured in Blueprint) |
+
+To deploy a new instance:
+
+1. Connect this repository to Render, using **New → Blueprint**, or create a Web Service manually.
+2. Use branch `main` and the settings above.
+3. In **Environment**, securely set `GITHUB_TOKEN`. The Blueprint supplies the other storage values.
+4. Deploy and open the service URL.
+5. Test both the dashboard and `/api/weather`. A successful `/api/health` response only confirms the Express server is running, not that GitHub storage is available.
+
+The Blueprint ignores changes to `data/weather.json` for deployment builds, preventing ordinary data updates from triggering redeploys. If configuring an existing service manually, add that ignored path under **Build Filters**.
+
+## Testing
+
+During development, Codex reported **37 successful HTTP checks**, including routing, CRUD operations, filtering, JSON/URL-encoded requests, invalid input, malformed/oversized requests, missing routes and local restart persistence.
+
+Browser checks covered dashboard metrics, sample labels, form submission, search/filtering, editing and delete confirmation at desktop (1280px) and mobile (375px) widths. `npm install` and `npm ci` completed in the reported local tests.
+
+These describe the **local development-stage tests**. Independently verify GitHub-backed persistence and all live endpoints after configuring Render.
+
+## Known limitations
+
+- Manual/sample observations, not live weather conditions.
+- No account system or user-level access controls.
+- Local JSON is ephemeral on free Render instances.
+- GitHub-backed JSON depends on external API availability, token validity, API limits and branch permissions.
+- On a public repository, data and changes are publicly visible in commit history.
+- Cold starts may occur on free hosting.
+
+## Author
+
+**Anil Verma** — Software Engineering student  
+GitHub: **[anil-4115](https://github.com/anil-4115)**
+
+Created to demonstrate Express routing, middleware, form processing, server-side validation, request-response handling, REST API development, error handling and cloud deployment.
