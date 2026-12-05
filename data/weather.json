@@ -1,5 +1,14 @@
 [
   {
+    "id": "57f454a5-4a86-45a4-8a50-9cecdbffa89b",
+    "location": "Pune",
+    "condition": "Sunny",
+    "temperature": 25,
+    "humidity": 25,
+    "wind": 54,
+    "recordedAt": "2026-12-05T16:51:45.640Z"
+  },
+  {
     "id": "edf8c1bb-a1dd-40e7-ba52-3f8921ca1843",
     "location": "Jodhpur",
     "condition": "Snowy",
