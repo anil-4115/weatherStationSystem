@@ -13,13 +13,16 @@
 <header>
 <div class="brand">
 <span class="brand-icon" aria-hidden="true">☀</span> WeatherStation</div>
-<nav class="station-nav" aria-label="Dashboard navigation"><a href="#overview">Overview</a><a href="#entry">Record</a><a href="#history">History</a></nav>
+<nav class="station-nav" aria-label="Dashboard navigation"><a href="#overview">◉ &nbsp; Overview</a><a href="#entry">＋ &nbsp; Record</a><a href="#history">≡ &nbsp; History</a></nav>
+<button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false">Dark mode</button>
+<p class="sidebar-note">OBSERVATION STATION<br>Manual readings · no live forecast</p>
 </header>
 <main>
 <section class="hero" id="overview">
 <p class="eyebrow">WEATHER MONITORING SYSTEM</p>
 <h1>Station overview</h1>
 <p>Record and manage local weather observations. This dashboard shows manually entered readings and labeled sample data.</p>
+<div id="latestReading" class="latest-reading" aria-live="polite"></div>
 </section>
 <section class="metrics" id="metrics" aria-label="Observation statistics">
 </section>
