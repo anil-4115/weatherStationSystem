@@ -13,17 +13,18 @@
 <header>
 <div class="brand">
 <span class="brand-icon" aria-hidden="true">☀</span> WeatherStation</div>
-<span>Observation console</span>
+<nav class="station-nav" aria-label="Dashboard navigation"><a href="#overview">Overview</a><a href="#entry">Record</a><a href="#history">History</a></nav>
 </header>
 <main>
-<section class="hero">
+<section class="hero" id="overview">
 <p class="eyebrow">WEATHER MONITORING SYSTEM</p>
-<h1>Weather overview</h1>
+<h1>Station overview</h1>
 <p>Record and manage local weather observations. This dashboard shows manually entered readings and labeled sample data.</p>
 </section>
 <section class="metrics" id="metrics" aria-label="Observation statistics">
 </section>
-<section class="panel">
+<section class="station-visuals" aria-label="Weather analytics"><article class="panel"><h2>Temperature trend</h2><p class="chart-caption">Last 10 readings for the latest location · recorded observations, not forecasts</p><div id="temperatureChart" class="chart-area"></div></article><article class="panel"><h2>Atmospheric readings</h2><p class="chart-caption">Latest observation · humidity and wind speed</p><div id="stationGauges"></div></article></section>
+<section class="panel" id="entry">
 <h2 id="formTitle">Add observation</h2>
 <form id="form">
 <label>Location<input name="location" required maxlength="100" placeholder="e.g. Pune">
@@ -50,7 +51,7 @@
 <p id="status" role="status" aria-live="polite"></p>
 </form>
 </section>
-<section class="panel">
+<section class="panel" id="history">
 <div class="toolbar">
 <h2>Observation history</h2>
 <input id="search" placeholder="Search location" aria-label="Search location">
