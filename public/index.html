@@ -5,30 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WeatherStation</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/style.css">
-<script src="/script.js" defer>
+<link rel="stylesheet" href="/style.css?v=3">
+<script src="/script.js?v=3" defer>
 </script>
 </head>
 <body>
 <header>
 <div class="brand">
 <span class="brand-icon" aria-hidden="true">☀</span> WeatherStation</div>
+<div class="nav-label">WORKSPACE</div>
 <nav class="station-nav" aria-label="Dashboard navigation"><a href="#overview">◉ &nbsp; Overview</a><a href="#entry">＋ &nbsp; Record</a><a href="#history">≡ &nbsp; History</a></nav>
 <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false">Dark mode</button>
 <p class="sidebar-note">OBSERVATION STATION<br>Manual readings · no live forecast</p>
 </header>
 <main>
+<div class="topline"><p><strong>Weather workspace</strong><span id="recordCount">Loading station data</span></p><button type="button" class="refresh" id="refreshData">↻ Refresh readings</button></div>
 <section class="hero" id="overview">
+<div id="weatherArt" class="weather-art" aria-hidden="true">☁️</div>
 <p class="eyebrow">WEATHER MONITORING SYSTEM</p>
 <h1>Station overview</h1>
 <p>Record and manage local weather observations. This dashboard shows manually entered readings and labeled sample data.</p>
 <div id="latestReading" class="latest-reading" aria-live="polite"></div>
+<div id="readingTime" class="reading-time"></div>
 </section>
+<div class="section-heading"><h2>Station readings</h2><span>Latest recorded values</span></div>
 <section class="metrics" id="metrics" aria-label="Observation statistics">
 </section>
 <section class="station-visuals" aria-label="Weather analytics"><article class="panel"><h2>Temperature trend</h2><p class="chart-caption">Last 10 readings for the latest location · recorded observations, not forecasts</p><div id="temperatureChart" class="chart-area"></div></article><article class="panel"><h2>Atmospheric readings</h2><p class="chart-caption">Latest observation · humidity and wind speed</p><div id="stationGauges"></div></article></section>
 <section class="panel" id="entry">
 <h2 id="formTitle">Add observation</h2>
+<p class="panel-subtitle">Log a new weather reading from your location.</p>
 <form id="form">
 <label>Location<input name="location" required maxlength="100" placeholder="e.g. Pune">
 </label>
@@ -68,6 +74,7 @@
 <option>Snowy</option>
 </select>
 </div>
+<p id="resultCount" class="result-count" aria-live="polite"></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable weather records">
 <table>
 <thead>
