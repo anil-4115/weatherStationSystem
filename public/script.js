@@ -55,6 +55,12 @@ function render() {
       hero.append(element('span', loadState === 'loading' ? 'Loading readings…' : 'No readings available'));
     }
   }
+  const art = document.querySelector('#weatherArt');
+  if (art) art.textContent = latest ? (icons[latest.condition] || '☁️') : '☁️';
+  const stamp = document.querySelector('#readingTime');
+  if (stamp) stamp.textContent = latest ? 'Recorded · ' + new Date(latest.recordedAt).toLocaleString() : 'Awaiting observations';
+  const count = document.querySelector('#recordCount');
+  if (count) count.textContent = loadState === 'ready' ? records.length + ' stored observations' : 'Loading station data';
   metrics.replaceChildren();
   for (const [label, value] of [
     ['Total records', loadState === 'ready' ? records.length : '—'],
@@ -67,7 +73,10 @@ function render() {
     const card = element('div', '', 'metric');
     const reading = element('strong', '');
     reading.append(value instanceof Node ? value : String(value));
-    card.append(element('small', label), reading);
+    const symbols = {'Total records':'▤','Latest location':'⌖','Temperature':'♨','Humidity':'◉','Wind speed':'≋','Condition':'☀'};
+    const mark = element('span', symbols[label], 'metric-icon');
+    mark.setAttribute('aria-hidden','true');
+    card.append(mark, element('small', label), reading);
     metrics.append(card);
   }
 
@@ -75,6 +84,8 @@ function render() {
   const query = search.value.trim().toLowerCase();
   const visible = records.filter(record =>
     record.location.toLowerCase().includes(query) && (!filter.value || record.condition === filter.value));
+  const results = document.querySelector('#resultCount');
+  if (results) results.textContent = loadState === 'ready' ? visible.length + ' of ' + records.length + ' observations' : '';
   recordsBody.replaceChildren();
 
   if (loadState !== 'ready' || !visible.length) {
@@ -195,16 +206,25 @@ filter.onchange = render;
 const themeToggle = document.querySelector('#themeToggle');
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  if (!themeToggle) return;
   themeToggle.textContent = theme === 'dark' ? '☀ Light mode' : '☾ Dark mode';
   themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
 }
 let savedTheme;
 try { savedTheme = localStorage.getItem('weatherstation-theme'); } catch {}
 setTheme(savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-themeToggle.onclick = () => {
+if (themeToggle) themeToggle.onclick = () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   setTheme(next);
   try { localStorage.setItem('weatherstation-theme', next); } catch {}
+};
+const refresh = document.querySelector('#refreshData');
+if (refresh) refresh.onclick = async () => {
+  if (busy || loadState === 'loading') return;
+  refresh.disabled = true;
+  loadState = 'loading';
+  try { await load(); if (loadState === 'ready') notice('Observations refreshed'); }
+  finally { refresh.disabled = false; }
 };
 load();
 
