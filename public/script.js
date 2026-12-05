@@ -46,6 +46,15 @@ function conditionLabel(condition) {
 
 function render() {
   const latest = records[0];
+  const hero = document.querySelector('#latestReading');
+  if (hero) {
+    hero.replaceChildren();
+    if (latest) {
+      hero.append(element('strong', latest.temperature + ' °C'), element('span', (icons[latest.condition] || '') + ' ' + latest.condition + ' · ' + latest.location + (latest.sample || latest.id.startsWith('sample-') ? ' · Sample' : ' · Latest recorded')));
+    } else {
+      hero.append(element('span', loadState === 'loading' ? 'Loading readings…' : 'No readings available'));
+    }
+  }
   metrics.replaceChildren();
   for (const [label, value] of [
     ['Total records', loadState === 'ready' ? records.length : '—'],
@@ -183,6 +192,20 @@ form.addEventListener('submit', async event => {
 cancel.onclick = reset;
 search.oninput = render;
 filter.onchange = render;
+const themeToggle = document.querySelector('#themeToggle');
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeToggle.textContent = theme === 'dark' ? '☀ Light mode' : '☾ Dark mode';
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+}
+let savedTheme;
+try { savedTheme = localStorage.getItem('weatherstation-theme'); } catch {}
+setTheme(savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+themeToggle.onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(next);
+  try { localStorage.setItem('weatherstation-theme', next); } catch {}
+};
 load();
 
 function renderVisuals(latest) {
