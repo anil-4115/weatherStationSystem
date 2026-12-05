@@ -1,0 +1,52 @@
+[
+  {
+    "id": "sample-1",
+    "location": "Alandi",
+    "temperature": 26,
+    "humidity": 52,
+    "wind": 13,
+    "condition": "Cloudy",
+    "recordedAt": "2026-12-05T10:30:00Z",
+    "sample": true
+  },
+  {
+    "id": "sample-5",
+    "location": "Pune",
+    "temperature": 20,
+    "humidity": 40,
+    "wind": 15,
+    "condition": "Cloudy",
+    "recordedAt": "2026-12-05T09:00:00Z",
+    "sample": true
+  },
+  {
+    "id": "sample-2",
+    "location": "Jammu",
+    "temperature": 18,
+    "humidity": 65,
+    "wind": 8,
+    "condition": "Cloudy",
+    "recordedAt": "2026-12-05T07:00:00Z",
+    "sample": true
+  },
+  {
+    "id": "sample-3",
+    "location": "Kochi",
+    "temperature": 28,
+    "humidity": 83,
+    "wind": 12,
+    "condition": "Rainy",
+    "recordedAt": "2026-12-05T06:00:00Z",
+    "sample": true
+  },
+  {
+    "id": "sample-4",
+    "location": "Jaipur",
+    "temperature": 24,
+    "humidity": 38,
+    "wind": 9,
+    "condition": "Sunny",
+    "recordedAt": "2026-12-05T05:00:00Z",
+    "sample": true
+  }
+]

@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px system-ui,sans-serif;background:#f0f5fa;color:#183149}
+header{background:#102e49;color:white;padding:20px max(5%,calc((100% - 1150px)/2));display:flex;justify-content:space-between;gap:12px;align-items:center}
+.brand{font-size:21px;font-weight:750}
+header span{color:#c0d5e6;font-size:13px}
+main{max-width:1200px;margin:auto;padding:28px 24px}
+.hero{background:linear-gradient(120deg,#174b70,#237e9d);color:white;border-radius:18px;padding:30px}
+.hero h1{font-size:36px;margin:8px 0}
+.hero p{margin:8px 0}
+.eyebrow{font-size:11px;letter-spacing:2px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:20px 0}
+.metric,.panel{background:white;border:1px solid #dce6ee;border-radius:14px;padding:22px}
+.metric small{color:#536b7d}
+.metric strong{display:block;font-size:25px;margin-top:10px;overflow-wrap:anywhere}
+.panel{margin:18px 0}
+h2{font-size:19px;margin:0 0 18px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;align-items:end}
+label{display:grid;gap:7px;font-weight:600}
+input,select,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #cbd9e4;min-width:0}
+input,select{width:100%;background:#fbfdff;color:#183149}
+button{background:#176a90;color:white;border:0;cursor:pointer;font-weight:600}
+button:hover{background:#124c6b}
+button.secondary,#cancel{background:#e5edf4;color:#183149}
+button.danger{background:#fce5e5;color:#9c2525}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.toolbar h2{margin:0 auto 0 0}
+.toolbar input,.toolbar select{width:190px}
+.scroll{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #e5edf4}
+th{background:#f2f7fb;font-size:12px;color:#536b7d}
+td button{font-size:12px;margin-right:5px;padding:7px 10px}
+#status:empty{display:none}
+#status{padding:12px;border-radius:8px;background:#d9f5e6;color:#14613c}
+#status.error{background:#ffe3e3;color:#9c2525}
+footer{text-align:center;color:#62788b;padding:20px;font-size:13px}
+@media(max-width:600px){main{padding:15px}
+.hero{padding:22px}
+.hero h1{font-size:28px}
+header span{display:none}
+}
+
+
+.brand .brand-icon{color:#ffdc85;font-size:20px;display:inline}
+.weather-icon{margin-inline-end:.35em}
+.sample{margin-inline-start:.6em;color:#536b7d;background:#eef4fa;padding:.2em .5em;border-radius:.35em}
+#status{grid-column:1/-1;margin:0}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #227898;outline-offset:2px}
+.empty{text-align:center;color:#536b7d;padding:24px}
+@media(max-width:460px){
+  .toolbar>*{flex-basis:100%}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric{padding:14px}
+  .metric strong{font-size:20px}
+}

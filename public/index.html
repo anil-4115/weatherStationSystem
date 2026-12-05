@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeatherStation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/script.js" defer>
+</script>
+</head>
+<body>
+<header>
+<div class="brand">
+<span class="brand-icon" aria-hidden="true">☀</span> WeatherStation</div>
+<span>Observation console</span>
+</header>
+<main>
+<section class="hero">
+<p class="eyebrow">WEATHER MONITORING SYSTEM</p>
+<h1>Weather overview</h1>
+<p>Record and manage local weather observations. This dashboard shows manually entered readings and labeled sample data.</p>
+</section>
+<section class="metrics" id="metrics" aria-label="Observation statistics">
+</section>
+<section class="panel">
+<h2 id="formTitle">Add observation</h2>
+<form id="form">
+<label>Location<input name="location" required maxlength="100" placeholder="e.g. Pune">
+</label>
+<label>Temperature (°C)<input name="temperature" type="number" step="any" min="-90" max="60" required>
+</label>
+<label>Humidity (%)<input name="humidity" type="number" step="any" min="0" max="100" required>
+</label>
+<label>Wind speed (km/h)<input name="wind" type="number" step="any" min="0" max="400" required>
+</label>
+<label>Condition<select name="condition">
+<option>Sunny</option>
+<option>Cloudy</option>
+<option>Rainy</option>
+<option>Stormy</option>
+<option>Foggy</option>
+<option>Snowy</option>
+</select>
+</label>
+<div class="actions">
+<button type="submit">Save observation</button>
+<button type="button" id="cancel" hidden>Cancel edit</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="panel">
+<div class="toolbar">
+<h2>Observation history</h2>
+<input id="search" placeholder="Search location" aria-label="Search location">
+<select id="filter" aria-label="Filter condition">
+<option value="">All conditions</option>
+<option>Sunny</option>
+<option>Cloudy</option>
+<option>Rainy</option>
+<option>Stormy</option>
+<option>Foggy</option>
+<option>Snowy</option>
+</select>
+</div>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable weather records">
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Temp.</th>
+<th>Humidity</th>
+<th>Wind</th>
+<th>Condition</th>
+<th>Recorded</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="records">
+</tbody>
+</table>
+</div>
+</section>
+<footer>WeatherStation · Node.js & Express.js · Manual observations</footer>
+</main>
+</body>
+</html>
