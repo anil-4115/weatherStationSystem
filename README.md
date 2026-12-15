@@ -209,6 +209,18 @@ To deploy a new instance:
 
 The Blueprint ignores changes to `data/weather.json` for deployment builds, preventing ordinary data updates from triggering redeploys. If configuring an existing service manually, add that ignored path under **Build Filters**.
 
+## Quick API checks
+
+With the local server running, use these read-only checks. In Windows PowerShell, use `curl.exe` in place of `curl`.
+
+```bash
+curl -i http://localhost:3000/api/health
+curl -i "http://localhost:3000/api/weather?search=Pune&condition=Cloudy"
+curl -i http://localhost:3000/api/weather/not-an-id
+```
+
+Expect `200` from the health and filtered-list routes, even if the filtered list is empty, and `400` for a malformed ID. A valid sample ID or UUID that is not stored returns `404`. The weather route checks storage as well as routing; the health route checks only that Express responds.
+
 ## Testing
 
 During development, Codex reported **37 successful HTTP checks**, including routing, CRUD operations, filtering, JSON/URL-encoded requests, invalid input, malformed/oversized requests, missing routes and local restart persistence.
